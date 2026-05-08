@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Phoenix AI — Autonomous Trading Agent | S.K. Computers</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --orange: #ff6b00;
+      --orange-light: #ff9500;
+      --orange-glow: #ff6b0033;
+      --bg: #080810;
+      --bg2: #0c0c18;
+      --bg3: #10101f;
+      --border: #1e1e35;
+      --text: #e2e2f0;
+      --muted: #6b6b8a;
+      --dim: #2a2a45;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 60px;
+      background: #080810cc;
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--orange), var(--orange-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--orange-light); }
+
+    .nav-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--orange-glow);
+      border: 1px solid #ff6b0055;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--orange-light);
+      font-weight: 600;
+    }
+
+    .pulse {
+      width: 7px; height: 7px;
+      background: #00ff88;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, #ff6b0015 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .hero h1 {
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -3px;
+      margin-bottom: 28px;
+      max-width: 900px;
+    }
+
+    .hero h1 .grad {
+      background: linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 50%, #ffcc00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 48px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--orange), var(--orange-light));
+      color: #000;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 14px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 14px 32px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--orange); transform: translateY(-1px); }
+
+    /* ── TICKER ── */
+    .ticker {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      overflow: hidden;
+    }
+
+    .ticker-inner {
+      display: flex;
+      gap: 60px;
+      white-space: nowrap;
+      animation: ticker 20s linear infinite;
+    }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .ticker-item .num {
+      color: var(--orange-light);
+      font-weight: 700;
+    }
+
+    .ticker-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--dim);
+    }
+
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── STATS ── */
+    .stats-section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--orange);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      margin-bottom: 60px;
+      line-height: 1.15;
+    }
+
+    .section-title span {
+      background: linear-gradient(90deg, var(--orange), var(--orange-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .stat-box {
+      background: var(--bg2);
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+
+    .stat-box:hover { background: var(--bg3); }
+
+    .stat-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--orange), var(--orange-light));
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .stat-box:hover::before { opacity: 1; }
+
+    .stat-num {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-desc {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--dim);
+      margin-top: 4px;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      background: var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .step {
+      background: var(--bg2);
+      padding: 40px;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .step:hover { background: var(--bg3); }
+
+    .step-num {
+      font-size: 11px;
+      color: var(--orange);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .step-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    /* ── SESSIONS ── */
+    .sessions-section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .sessions-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .sessions-table thead tr {
+      background: var(--bg3);
+    }
+
+    .sessions-table th {
+      padding: 16px 24px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .sessions-table tbody tr {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .sessions-table tbody tr:hover { background: var(--bg3); }
+    .sessions-table tbody tr:last-child { border-bottom: none; }
+
+    .sessions-table td {
+      padding: 18px 24px;
+      font-size: 14px;
+    }
+
+    .session-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .wr-high { color: #00e676; font-weight: 700; }
+    .wr-mid  { color: var(--orange-light); font-weight: 700; }
+    .wr-low  { color: #ff4444; font-weight: 700; }
+
+    .verdict-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .v-best    { background: #00e67622; color: #00e676; border: 1px solid #00e67644; }
+    .v-solid   { background: #ff950022; color: var(--orange-light); border: 1px solid #ff950044; }
+    .v-avoid   { background: #ff444422; color: #ff6666; border: 1px solid #ff444444; }
+    .v-blocked { background: #44444422; color: var(--muted); border: 1px solid var(--border); }
+
+    /* ── TIMELINE ── */
+    .timeline-section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--orange), transparent);
+    }
+
+    .tl-item {
+      position: relative;
+      margin-bottom: 48px;
+      padding: 32px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .tl-item:hover { border-color: var(--orange-glow); }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      left: -47px;
+      top: 38px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      background: var(--orange);
+      border: 3px solid var(--bg);
+    }
+
+    .tl-period {
+      font-size: 11px;
+      color: var(--orange);
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .tl-item h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .tl-item p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .tl-active {
+      border-color: #ff6b0044;
+    }
+
+    .tl-active .tl-period::after {
+      content: ' — IN PROGRESS';
+      color: #00e676;
+    }
+
+    /* ── PRODUCTS ── */
+    .products-section {
+      padding: 100px 60px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .product-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .product-card:hover {
+      border-color: var(--orange-glow);
+      transform: translateY(-2px);
+    }
+
+    .product-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--orange), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .product-card:hover::after { opacity: 1; }
+
+    .product-icon {
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    .product-card h3 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, var(--orange), var(--orange-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .product-type {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .product-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+
+    .product-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .live-tag {
+      background: #00e67611;
+      border-color: #00e67633;
+      color: #00e676;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-left .footer-logo {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--orange), var(--orange-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .footer-left p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-right {
+      font-size: 12px;
+      color: var(--dim);
+      text-align: right;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 40px; letter-spacing: -1.5px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: 1fr; }
+      .stats-section, .how-section, .sessions-section,
+      .timeline-section, .products-section { padding: 60px 24px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .footer-right { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">PHOENIX AI</div>
+    <ul class="nav-links">
+      <li><a href="#stats">Data</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#sessions">Performance</a></li>
+      <li><a href="#timeline">Roadmap</a></li>
+      <li><a href="#products">Products</a></li>
+    </ul>
+    <div class="nav-badge">
+      <div class="pulse"></div>
+      Live — Week 6
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+
+    <div class="hero-eyebrow">
+      S.K. Computers &nbsp;·&nbsp; AI Trading Technology &nbsp;·&nbsp; India
+    </div>
+
+    <h1>
+      The AI That<br/>
+      <span class="grad">Learns To Trade</span><br/>
+      From Its Own Mistakes
+    </h1>
+
+    <p class="hero-sub">
+      Phoenix is a fully autonomous trading agent — observing markets 24/7,
+      executing trades, writing its own lessons, and building its own rules.
+      No human in the loop.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#how" class="btn-primary">See How It Works</a>
+      <a href="#stats" class="btn-secondary">View Live Data</a>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <div class="ticker-inner">
+      <div class="ticker-item"><span class="num">4,514</span> Candle Vision Readings</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">659</span> FVG Detections</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">73.1%</span> CE Hit Rate</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">57%</span> London Win Rate</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">74</span> Live Trades</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">96.7%</span> Bearish FVG CE Rate</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">4,514</span> Candle Vision Readings</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">659</span> FVG Detections</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">73.1%</span> CE Hit Rate</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">57%</span> London Win Rate</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">74</span> Live Trades</div>
+      <div class="ticker-dot"></div>
+      <div class="ticker-item"><span class="num">96.7%</span> Bearish FVG CE Rate</div>
+      <div class="ticker-dot"></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <section class="stats-section" id="stats">
+    <div class="section-label">Live Data</div>
+    <div class="section-title">6 Weeks of <span>Real Market Data</span></div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num">4,514</div>
+        <div class="stat-desc">Candle Vision Readings</div>
+        <div class="stat-sub">AI reads charts across 5 timeframes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">659</div>
+        <div class="stat-desc">FVG Detections</div>
+        <div class="stat-sub">96.7% bearish CE hit rate confirmed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">74</div>
+        <div class="stat-desc">Live Trades Executed</div>
+        <div class="stat-sub">All with real money, real outcomes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">57%</div>
+        <div class="stat-desc">London Session Win Rate</div>
+        <div class="stat-sub">+437pts net in best session</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">73.1%</div>
+        <div class="stat-desc">FVG CE Hit Rate</div>
+        <div class="stat-sub">Statistical edge confirmed in data</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">88%</div>
+        <div class="stat-desc">Sweep Reversal Rate</div>
+        <div class="stat-sub">24 sequences logged and verified</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">52%</div>
+        <div class="stat-desc">Overall Win Rate</div>
+        <div class="stat-sub">Excluding software bug event</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">3.2x</div>
+        <div class="stat-desc">Avg Displacement (W19)</div>
+        <div class="stat-sub">Growing stronger each week</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="how">
+    <div class="section-label">Architecture</div>
+    <div class="section-title">How <span>Phoenix</span> Works</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">👁️</div>
+        <div class="step-num">Step 01 — Vision</div>
+        <h3>Market Vision</h3>
+        <p>Phoenix captures live chart screenshots every 5 minutes across 5 timeframes — 1m, 5m, 15m, 1H, 4H. AI vision reads candle structure, bias, momentum, and key levels simultaneously.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">🧠</div>
+        <div class="step-num">Step 02 — Decision</div>
+        <h3>Autonomous Brain</h3>
+        <p>Phoenix reads market data, checks his own rule book built from past trades, and decides independently — trade or wait. No human approval. His rules come from his own data, not ours.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">⚡</div>
+        <div class="step-num">Step 03 — Execution</div>
+        <h3>Live Execution</h3>
+        <p>Approved trades are placed directly on MT5 with precision entry, stop loss, and take profit. Phoenix monitors every open trade every 15 minutes and can exit early if conditions change.</p>
+      </div>
+      <div class="step">
+        <div class="step-icon">📖</div>
+        <div class="step-num">Step 04 — Learning</div>
+        <h3>Self-Learning Loop</h3>
+        <p>After every trade, Phoenix writes his own lesson. Every week he runs Stage 3 — a full review of his data, discovers new patterns, and updates his rules. Nobody tells him what to learn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SESSIONS TABLE -->
+  <section class="sessions-section" id="sessions">
+    <div class="section-label">Performance</div>
+    <div class="section-title">Session <span>Performance Data</span></div>
+
+    <table class="sessions-table">
+      <thead>
+        <tr>
+          <th>Session</th>
+          <th>Trades</th>
+          <th>Win Rate</th>
+          <th>Net Points</th>
+          <th>Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="session-name">London</td>
+          <td>21</td>
+          <td class="wr-high">57%</td>
+          <td class="wr-high">+437 pts</td>
+          <td><span class="verdict-badge v-best">Best Session</span></td>
+        </tr>
+        <tr>
+          <td class="session-name">New York</td>
+          <td>24</td>
+          <td class="wr-mid">50%</td>
+          <td class="wr-mid">+290 pts</td>
+          <td><span class="verdict-badge v-solid">Solid</span></td>
+        </tr>
+        <tr>
+          <td class="session-name">Off Hours</td>
+          <td>7</td>
+          <td class="wr-high">57%</td>
+          <td class="wr-high">+321 pts</td>
+          <td><span class="verdict-badge v-solid">Limited Data</span></td>
+        </tr>
+        <tr>
+          <td class="session-name">Pre-London</td>
+          <td>6</td>
+          <td class="wr-low">33%</td>
+          <td class="wr-low">-15 pts</td>
+          <td><span class="verdict-badge v-avoid">Avoid</span></td>
+        </tr>
+        <tr>
+          <td class="session-name">Asia</td>
+          <td>16</td>
+          <td class="wr-low">31%</td>
+          <td class="wr-low">-1,843 pts</td>
+          <td><span class="verdict-badge v-blocked">Blocked</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="timeline-section" id="timeline">
+    <div class="section-label">Roadmap</div>
+    <div class="section-title">Path to <span>Full Autonomy</span></div>
+
+    <div class="timeline">
+      <div class="tl-item tl-active">
+        <div class="tl-period">Month 1–2</div>
+        <h3>Live Data Collection & Learning</h3>
+        <p>Phoenix trades live markets, logs every decision, and writes his own lessons. Candle vision accuracy climbs from 33% toward 70%. Real patterns emerge from real data.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">Month 3</div>
+        <h3>First Algorithmic Rules</h3>
+        <p>Pattern library reaches 100+ samples per setup type. Hard filters replace AI guesses — only statistically proven entries survive. Claude API usage drops 40%.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">Month 6</div>
+        <h3>Hybrid Brain</h3>
+        <p>60–70% of all decisions run algorithmically from Phoenix's own learned rules. AI handles edge cases only. The system becomes cost-efficient and increasingly independent.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-period">Month 12</div>
+        <h3>Fully Independent Agent</h3>
+        <p>Phoenix runs entirely on his own rules. AI becomes optional — used only for genuinely novel situations. The system is self-funding from consistent trading profits.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="products-section" id="products">
+    <div class="section-label">Products</div>
+    <div class="section-title">What We <span>Built</span></div>
+
+    <div class="products-grid">
+      <div class="product-card">
+        <div class="product-icon">🔥</div>
+        <h3>Phoenix</h3>
+        <div class="product-type">Autonomous AI Trading Agent</div>
+        <p>
+          A fully autonomous trading agent for US100 (Nasdaq 100). Phoenix observes
+          markets 24/7, executes trades independently, writes his own post-trade lessons,
+          and builds new rules from patterns discovered in his own data. No human decisions.
+          No copy trading. Pure AI learning from the market itself.
+        </p>
+        <div class="product-tags">
+          <span class="tag live-tag">Live</span>
+          <span class="tag">US100</span>
+          <span class="tag">MT5</span>
+          <span class="tag">Claude AI</span>
+          <span class="tag">Self-Learning</span>
+          <span class="tag">Week 6</span>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-icon">📡</div>
+        <h3>Signal Bot</h3>
+        <div class="product-type">Intelligent Signal Execution</div>
+        <p>
+          Reads professional trading signals from Telegram in real time, parses entry,
+          stop loss, and take profit automatically, executes on MT5 instantly, and
+          tracks all outcomes. Also extracts trading rules from the signal provider's
+          own reflections using AI — building a lesson library from their expertise.
+        </p>
+        <div class="product-tags">
+          <span class="tag live-tag">Live</span>
+          <span class="tag">Telegram</span>
+          <span class="tag">MT5</span>
+          <span class="tag">Multi-Pair</span>
+          <span class="tag">AI Learning</span>
+          <span class="tag">Week 1</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="footer-left">
+      <div class="footer-logo">PHOENIX AI</div>
+      <p>S.K. Computers &nbsp;·&nbsp; AI Trading Technology &nbsp;·&nbsp; India</p>
+    </div>
+    <div class="footer-right">
+      <p>Built by a student founder.</p>
+      <p style="margin-top:4px;">Funded by belief, not venture capital.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
